@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tip Calculator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0fafb;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 12px 40px rgba(0, 71, 75, 0.12);
+    }
+
+    h1 {
+      text-align: center;
+      color: #00474b;
+      font-size: 1.4rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .section { margin-bottom: 22px; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #5e7a7d;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-wrap .symbol {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9db1b2;
+      font-size: 1.1rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 11px 14px 11px 32px;
+      border: 2px solid #c5e4e7;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #00474b;
+      text-align: right;
+      outline: none;
+      background: #f4fafa;
+      transition: border-color 0.18s;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    input[type="number"]:focus { border-color: #26c0ab; background: #fff; }
+    input[type="number"].error { border-color: #e17457; }
+    input[type="number"]::placeholder { color: #c5e4e7; font-weight: 400; }
+
+    .tip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .tip-btn {
+      padding: 13px 8px;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      background: #00474b;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      text-align: center;
+    }
+
+    .tip-btn:hover:not(.active) { background: #9fe8df; color: #00474b; }
+
+    .tip-btn.active { background: #26c0ab; color: #00474b; }
+
+    .tip-btn.custom-btn {
+      background: #f4fafa;
+      color: #9db1b2;
+      border-color: #c5e4e7;
+    }
+
+    .tip-btn.custom-btn.active {
+      background: #26c0ab;
+      color: #00474b;
+      border-color: #26c0ab;
+    }
+
+    #customTipWrap {
+      display: none;
+      margin-top: 10px;
+    }
+
+    #customTipWrap input { font-size: 1rem; }
+
+    .results {
+      background: #00474b;
+      border-radius: 14px;
+      padding: 26px 22px;
+      margin-top: 24px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+    }
+
+    .result-row + .result-row {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .result-label {
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .result-value {
+      color: #26c0ab;
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .reset-btn {
+      display: block;
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px;
+      background: #26c0ab;
+      color: #00474b;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transition: background 0.15s;
+    }
+
+    .reset-btn:hover { background: #9fe8df; }
+
+    @media (max-width: 480px) {
+      .card { padding: 24px 16px; }
+      .tip-grid { grid-template-columns: repeat(2, 1fr); }
+      .result-value { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Tip Calculator</h1>
+
+    <div class="section">
+      <label for="billInput">Bill Amount</label>
+      <div class="input-wrap">
+        <span class="symbol">$</span>
+        <input type="number" id="billInput" placeholder="0.00" min="0" step="0.01">
+      </div>
+    </div>
+
+    <div class="section">
+      <label>Tip %</label>
+      <div class="tip-grid">
+        <button class="tip-btn" data-tip="10">10%</button>
+        <button class="tip-btn" data-tip="15">15%</button>
+        <button class="tip-btn" data-tip="18">18%</button>
+        <button class="tip-btn" data-tip="20">20%</button>
+        <button class="tip-btn custom-btn" id="customBtn">Custom</button>
+      </div>
+      <div id="customTipWrap">
+        <div class="input-wrap">
+          <span class="symbol">%</span>
+          <input type="number" id="customTipInput" placeholder="0" min="0" max="100" step="1">
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <label for="peopleInput">Number of People</label>
+      <div class="input-wrap">
+        <span class="symbol">#</span>
+        <input type="number" id="peopleInput" placeholder="1" min="1" step="1">
+      </div>
+    </div>
+
+    <div class="results">
+      <div class="result-row">
+        <div class="result-label">Tip Amount</div>
+        <div class="result-value" id="tipDisplay">$0.00</div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">Total Amount</div>
+        <div class="result-value" id="totalDisplay">$0.00</div>
+      </div>
+      <div class="result-row">
+        <div class="result-label">Per Person</div>
+        <div class="result-value" id="perPersonDisplay">$0.00</div>
+      </div>
+    </div>
+
+    <button class="reset-btn" id="resetBtn">Reset</button>
+  </div>
+
+  <script>
+    // Pure calculation functions — no DOM access
+    function calculateTip(bill, tipPercent) {
+      if (bill <= 0 || tipPercent < 0) return 0;
+      return Math.round(bill * (tipPercent / 100) * 100) / 100;
+    }
+
+    function calculateTotal(bill, tip) {
+      if (bill <= 0) return 0;
+      return Math.round((bill + tip) * 100) / 100;
+    }
+
+    function calculatePerPerson(amount, people) {
+      if (people <= 0 || amount <= 0) return 0;
+      return Math.round((amount / people) * 100) / 100;
+    }
+
+    // DOM wiring — only runs in a browser context
+    if (typeof document !== 'undefined') {
+      document.addEventListener('DOMContentLoaded', function () {
+        var billInput        = document.getElementById('billInput');
+        var peopleInput      = document.getElementById('peopleInput');
+        var customBtn        = document.getElementById('customBtn');
+        var customTipInput   = document.getElementById('customTipInput');
+        var customTipWrap    = document.getElementById('customTipWrap');
+        var tipDisplay       = document.getElementById('tipDisplay');
+        var totalDisplay     = document.getElementById('totalDisplay');
+        var perPersonDisplay = document.getElementById('perPersonDisplay');
+        var resetBtn         = document.getElementById('resetBtn');
+        var tipBtns          = document.querySelectorAll('.tip-btn[data-tip]');
+
+        var selectedTip = null;
+        var isCustom    = false;
+
+        function recalculate() {
+          var bill    = parseFloat(billInput.value) || 0;
+          var people  = parseInt(peopleInput.value, 10) || 1;
+          var tipPct  = isCustom
+            ? (parseFloat(customTipInput.value) || 0)
+            : (selectedTip !== null ? selectedTip : 0);
+
+          var tip        = calculateTip(bill, tipPct);
+          var total      = calculateTotal(bill, tip);
+          var perPerson  = calculatePerPerson(total, people);
+
+          tipDisplay.textContent       = '$' + tip.toFixed(2);
+          totalDisplay.textContent     = '$' + total.toFixed(2);
+          perPersonDisplay.textContent = '$' + perPerson.toFixed(2);
+        }
+
+        function clearActive() {
+          tipBtns.forEach(function (b) { b.classList.remove('active'); });
+          customBtn.classList.remove('active');
+        }
+
+        tipBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectedTip = parseFloat(this.dataset.tip);
+            isCustom = false;
+            customTipWrap.style.display = 'none';
+            customTipInput.value = '';
+            clearActive();
+            this.classList.add('active');
+            recalculate();
+          });
+        });
+
+        customBtn.addEventListener('click', function () {
+          isCustom    = true;
+          selectedTip = null;
+          customTipWrap.style.display = 'block';
+          clearActive();
+          customBtn.classList.add('active');
+          recalculate();
+        });
+
+        customTipInput.addEventListener('input', recalculate);
+        billInput.addEventListener('input', recalculate);
+        peopleInput.addEventListener('input', recalculate);
+
+        resetBtn.addEventListener('click', function () {
+          billInput.value      = '';
+          peopleInput.value    = '';
+          customTipInput.value = '';
+          selectedTip = null;
+          isCustom    = false;
+          customTipWrap.style.display = 'none';
+          clearActive();
+          tipDisplay.textContent       = '$0.00';
+          totalDisplay.textContent     = '$0.00';
+          perPersonDisplay.textContent = '$0.00';
+        });
+      });
+    }
+
+    // Export pure functions for Jest unit tests
+    if (typeof module !== 'undefined' && module.exports) {
+      module.exports = { calculateTip, calculateTotal, calculatePerPerson };
+    }
+  </script>
+</body>
+</html>

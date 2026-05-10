@@ -1,0 +1,14 @@
+{
+  "name": "tip-calculator",
+  "version": "1.0.0",
+  "description": "Single-page tip calculator — plain HTML/CSS/JS",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node"
+  }
+}
