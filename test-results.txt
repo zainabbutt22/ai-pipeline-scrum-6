@@ -1,0 +1,44 @@
+PASS — attempt 1 — 2026-05-11T06:54:37.406Z
+
+
+> tip-calculator@1.0.0 test
+> jest
+
+PASS ./app.test.js
+  calculateTip
+    ✓ returns 18.00 for $100 bill at 18% (1 ms)
+    ✓ returns 10.00 for $100 bill at 10%
+    ✓ returns 15.00 for $100 bill at 15%
+    ✓ returns 20.00 for $100 bill at 20% (1 ms)
+    ✓ handles decimal bill amounts
+    ✓ handles a custom (non-preset) tip percentage
+    ✓ rounds result to 2 decimal places
+    ✓ returns 0 when bill is 0
+    ✓ returns 0 when bill is negative
+    ✓ returns 0 when tip percent is 0
+  calculateTotal
+    ✓ sums bill and tip correctly
+    ✓ handles decimal values
+    ✓ returns bill + tip for small values
+    ✓ returns 0 when bill is 0
+    ✓ returns 0 when bill is negative
+    ✓ works when tip is 0
+  calculatePerPerson
+    ✓ returns full amount for 1 person
+    ✓ splits evenly between 2 people
+    ✓ rounds to 2 decimal places for uneven splits
+    ✓ returns 0 when amount is 0
+    ✓ returns 0 when people is 0 (guard against division by zero) (1 ms)
+    ✓ returns 0 when people is negative
+  Acceptance criteria
+    ✓ bill $100 + 18% tip → tip display shows 18.00
+    ✓ changing number of people updates per-person amount correctly
+    ✓ custom tip percentage is used in calculation (1 ms)
+    ✓ reset state: all values are 0.00
+    ✓ tip + total compose correctly end-to-end
+
+Test Suites: 1 passed, 1 total
+Tests:       27 passed, 27 total
+Snapshots:   0 total
+Time:        0.131 s, estimated 1 s
+Ran all test suites.
